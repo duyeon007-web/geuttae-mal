@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>QR 그때 그 말, 다시 읽기</title>
+<!-- QR 이미지를 만들기 위한 페이지. 이 화면을 캡처해서 QR_그때그말.png 로 저장해요 -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+html,body{margin:0;background:#fff}
+body{width:600px;height:720px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Malgun Gothic",sans-serif;color:#3b1a2a}
+#qr svg{width:440px;height:440px;display:block}
+h1{font-size:30px;font-weight:700;margin:22px 0 6px}
+p{font-size:17px;color:#7a5566;margin:0}
+</style>
+</head>
+<body>
+<div id="qr"></div>
+<h1>그때 그 말, 다시 읽기</h1>
+<p>duyeon007-web.github.io/geuttae-mal</p>
+<script>
+var q = qrcode(0, 'M');
+q.addData('https://duyeon007-web.github.io/geuttae-mal/');
+q.make();
+document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 10, margin: 4, scalable: true });
+</script>
+</body>
+</html>
