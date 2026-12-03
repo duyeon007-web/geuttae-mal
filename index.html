@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>그때 그 말, 다시 읽기</title>
+<meta name="description" content="마음에 남은 한마디를 쪽지에 적고, 다시 읽어 봐요. 3분이면 충분해요.">
+<!-- 앱처럼 설치되게 하는 설정 (홈 화면에 추가) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fbe3e3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#24131c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="그때 그 말">
+<!-- 카톡 등으로 링크를 보낼 때 보이는 미리보기 -->
+<meta property="og:title" content="그때 그 말, 다시 읽기">
+<meta property="og:description" content="마음에 남은 한마디를 쪽지에 적고, 다시 읽어 봐요.">
+<meta property="og:image" content="assets/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 조용하게. 손편지처럼, 재촉하지 않는 말투
+   IDEA: 접어 둔 쪽지. 그때 들은 말을 쪽지에 적고, 구겨 내려놓고, 새 쪽지를 쓴다
+   PICTURE: 겹쳐진 두 장의 쪽지(구겨진 회색 쪽지 위에 형광펜 그은 새 쪽지)
+   COLOUR and TYPE: 분홍 바탕, 자두색 글씨, 노란 형광펜 한 가지 / Nanum Pen Script(쪽지) + Gowun Dodum(본문)
+   LAYOUT: 폰 한 화면에 한 단계, 위에 진행 점, 아래 큰 버튼 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbe3e3,#24131c);
+  --ink:light-dark(#3b1a2a,#fbe8ee);
+  --soft:light-dark(#7a5566,#c9a9b7);
+  --card:light-dark(#fffaf9,#33202b);
+  --line:light-dark(#efc9cf,#4d3140);
+  --pink:light-dark(#e9607f,#ff8aa3);
+  --pinkbg:light-dark(#fde0e6,#4a2333);
+  --hl:light-dark(#ffe46b,rgba(255,220,90,.42));
+  --old:light-dark(#d8d0d3,#4a3d44);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;min-height:100vh;word-break:keep-all;overflow-wrap:anywhere}
+/* 앱으로 열었을 때 휴대폰 위쪽(시계·노치)과 아래쪽(홈 막대)에 가리지 않게 여백을 더해요 */
+.wrap{max-width:480px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.team{font-size:14px;color:var(--soft)}
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:background .3s,width .3s}
+.dots i.on{background:var(--pink);width:20px;border-radius:6px}
+.back{border:0;background:none;color:var(--soft);font:inherit;font-size:15px;min-height:44px;padding:0 6px;cursor:pointer}
+.back[hidden]{visibility:hidden;display:block}
+section{display:none;flex:1;flex-direction:column;animation:in .45s ease}
+section.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(34px,10vw,44px);line-height:1.08;margin:18px 0 12px;font-weight:400;text-wrap:balance}
+h2{font-size:clamp(26px,7vw,32px);line-height:1.15;margin:20px 0 8px;font-weight:400;text-wrap:balance}
+p{margin:0 0 12px}
+.sub{color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+.hl{background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 78%/0% 42%;transition:background-size .9s ease .2s;padding:0 2px}
+.on .hl,.hl.go{background-size:100% 42%}
+.hero{margin:14px auto 6px;width:100%;max-width:340px;aspect-ratio:1.15}
+.hero svg{width:100%;height:100%;display:block}
+.note{position:relative;background:var(--card);border-radius:6px;padding:22px 20px 20px;box-shadow:0 1px 0 var(--line),0 10px 24px -14px rgba(90,20,50,.45);font-family:"Nanum Pen Script",cursive;font-size:30px;line-height:1.25;overflow-wrap:anywhere;transition:transform .9s cubic-bezier(.5,0,.3,1),opacity .9s,filter .9s}
+.note::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;transform:translateX(-50%) rotate(-2deg);background:var(--pinkbg);opacity:.9;border-radius:2px}
+.note .lab{display:block;font-family:"Gowun Dodum",sans-serif;font-size:13px;color:var(--soft);margin-bottom:6px}
+.note.old{color:var(--soft)}
+.note.crumple{transform:scale(.62) rotate(-9deg) translate(-18%,-6%);opacity:.35;filter:blur(1.2px) grayscale(1)}
+.note.crumple .txt{text-decoration:line-through;text-decoration-thickness:2px}
+.stage{position:relative;margin:18px 0 8px;min-height:260px}
+.stage .note{margin-bottom:14px}
+.newnote{opacity:0;transform:translateY(24px) rotate(1.5deg);transition:opacity .8s ease .5s,transform .8s ease .5s}
+.newnote.show{opacity:1;transform:rotate(1.5deg)}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:14px;resize:none}
+textarea:focus,input:focus,button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.count{text-align:right;font-size:13px;color:var(--soft);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer;text-align:left}
+.chip[aria-pressed=true]{border-color:var(--pink);background:var(--pinkbg)}
+.cards{display:grid;gap:10px;margin:8px 0 12px}
+.card{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 16px;font:inherit;font-size:16px;text-align:left;cursor:pointer;min-height:56px;line-height:1.5}
+.card b{display:block;font-weight:400;font-family:"Nanum Pen Script",cursive;font-size:26px;line-height:1.2;margin-bottom:2px}
+.card[aria-pressed=true]{border-color:var(--pink);background:var(--pinkbg);box-shadow:0 0 0 2px var(--pink) inset}
+.caveat{border-left:3px solid var(--pink);padding:8px 12px;background:var(--card);border-radius:0 10px 10px 0;font-size:15px;margin:6px 0 10px}
+.reply{font-size:15px;color:var(--soft);min-height:24px;margin:2px 0 8px}
+.spacer{flex:1}
+.go-btn{display:block;width:100%;border:0;border-radius:14px;background:var(--pink);color:#fff;font:inherit;font-size:18px;min-height:56px;margin-top:18px;cursor:pointer}
+:root[data-theme=dark] .go-btn{color:#2a1220}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go-btn{color:#2a1220}}
+.go-btn:disabled{opacity:.4;cursor:default}
+.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.quote{margin:16px 0 4px;font-size:15px;color:var(--soft)}
+.sum{display:grid;gap:12px;margin:14px 0}
+.sum .note{font-size:27px}
+.sum .note.old{font-size:22px;opacity:.55;transform:rotate(-2deg) scale(.96)}
+.sum .note.give{transform:rotate(1deg)}
+.help{background:var(--card);border-radius:14px;padding:16px;margin-top:16px;font-size:15px}
+.help h3{margin:0 0 8px;font-size:17px;font-weight:400}
+.help ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.help li span{white-space:nowrap}
+.help a{color:var(--pink)}
+.end{font-family:"Nanum Pen Script",cursive;font-size:34px;line-height:1.2;text-align:center;margin:22px 0 4px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <button class="back" id="back" hidden>← 이전</button>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <span class="team">7조 그때 그 아이</span>
+  </div>
+
+  <!-- 0. 시작 -->
+  <section id="s0" class="on" aria-label="시작">
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 340 296">
+        <defs>
+          <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#5a1432" flood-opacity=".22"/></filter>
+        </defs>
+        <g transform="rotate(-10 120 140)" filter="url(#sh)">
+          <path d="M40 60 L200 48 L212 70 L204 210 L60 222 L46 190 Z" fill="var(--old)"/>
+          <path d="M200 48 L212 70 L190 66 Z" fill="var(--line)"/>
+          <g stroke="var(--soft)" stroke-width="5" stroke-linecap="round" opacity=".55">
+            <path d="M70 100 Q120 92 175 98"/><path d="M70 130 Q110 124 160 128"/><path d="M70 160 Q100 156 140 158"/>
+          </g>
+          <path d="M66 96 L180 162" stroke="var(--soft)" stroke-width="3" opacity=".5"/>
+        </g>
+        <g transform="rotate(5 220 170)" filter="url(#sh)">
+          <rect x="128" y="96" width="186" height="170" rx="6" fill="var(--card)"/>
+          <rect x="190" y="86" width="64" height="18" rx="2" fill="var(--pinkbg)" transform="rotate(-3 222 95)"/>
+          <rect x="148" y="140" width="138" height="16" rx="3" fill="var(--hl)"/>
+          <g stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round" fill="none">
+            <path d="M150 146 q14 -12 26 0 t26 0 t26 0 t26 0 t26 0"/>
+            <path d="M150 186 q12 -10 24 0 t24 0 t24 0 t24 0"/>
+          </g>
+          <path d="M262 220 c-8 -14 -28 -6 -18 10 l18 16 l18 -16 c10 -16 -10 -24 -18 -10z" fill="var(--pink)"/>
+        </g>
+      </svg>
+    </div>
+    <h1>그때 그 말,<br><span class="hl">다시 읽기</span></h1>
+    <p class="sub">아직 마음에 남아 있는 한마디가 있나요? 그 말을 지울 수는 없지만, 그 말을 대하는 태도는 내가 고를 수 있어요.</p>
+    <p class="small">적은 내용은 저장되지도, 어디로 보내지지도 않아요. 창을 닫으면 사라져요. 3분이면 충분해요.</p>
+    <div class="spacer"></div>
+    <button class="go-btn" data-next>시작하기</button>
+  </section>
+
+  <!-- 1. 그때 들은 말 -->
+  <section id="s1" aria-label="그때 들은 말">
+    <h2>그때 들은 말을 적어 보세요</h2>
+    <p class="sub">떠오르는 말이 없거나 적기 싫다면, 아래 예시를 골라도 돼요.</p>
+    <textarea id="said" rows="3" maxlength="80" placeholder="예) 넌 왜 이것밖에 못 하니"></textarea>
+    <div class="count"><span id="saidN">0</span>/80</div>
+    <div class="chips" id="saidChips"></div>
+    <p class="small">예시는 우리 설문에서 나온 말과 흔히 듣는 말을 섞었어요.</p>
+    <div class="spacer"></div>
+    <button class="go-btn" data-next id="n1" disabled>다음</button>
+  </section>
+
+  <!-- 2. 지금 느낌 -->
+  <section id="s2" aria-label="지금 그 말이 주는 느낌">
+    <div class="note old" style="margin-top:22px"><span class="lab">그때 그 말</span><span class="txt" data-said></span></div>
+    <h2>지금 그 말은 나에게 어떤가요?</h2>
+    <div class="chips" id="feelChips"></div>
+    <p class="reply" id="feelReply" aria-live="polite"></p>
+    <div class="spacer"></div>
+    <button class="go-btn" data-next id="n2" disabled>다음</button>
+  </section>
+
+  <!-- 3. 태도 고르기 -->
+  <section id="s3" aria-label="태도 고르기">
+    <h2>이 말을 <span class="hl">어떤 태도로</span> 다시 읽어 볼까요?</h2>
+    <p class="caveat">모든 말을 좋게 보라는 뜻은 아니에요. 그 말을 한 사람의 잘못은 그대로예요. 다만 그 말에 계속 붙잡혀 있을지는 내가 정할 수 있어요.</p>
+    <div class="cards" id="cards"></div>
+    <input type="text" id="own" maxlength="60" placeholder="내 말로 직접 쓰기" aria-label="태도를 직접 쓰기" hidden>
+    <div class="spacer"></div>
+    <button class="go-btn" data-next id="n3" disabled>이 태도로 다시 읽기</button>
+  </section>
+
+  <!-- 4. 변환 -->
+  <section id="s4" aria-label="다시 읽기">
+    <h2>그때 그 말을 내려놓고</h2>
+    <div class="stage">
+      <div class="note old" id="oldNote"><span class="lab">그때 그 말</span><span class="txt" data-said></span></div>
+      <div class="note newnote" id="newNote"><span class="lab">지금 내가 고른 태도</span><span class="hl" id="newTxt"></span></div>
+    </div>
+    <p class="quote" id="frankl">프랭클은 모든 것을 빼앗긴 수용소에서도, 주어진 상황에 대해 어떤 태도를 취할지는 끝까지 빼앗을 수 없다고 했어요. 『죽음의 수용소에서』</p>
+    <div class="spacer"></div>
+    <button class="go-btn" data-next id="n4">다음</button>
+  </section>
+
+  <!-- 5. 말하는 나 -->
+  <section id="s5" aria-label="말하는 나에게">
+    <h2>이번엔 <span class="hl">말하는 나</span>예요</h2>
+    <p class="sub">우리도 누군가에게 '그때 그 말'이 될 수 있어요. 오늘 누군가에게 건네고 싶은 말을 골라 보세요.</p>
+    <div class="chips" id="giveChips"></div>
+    <input type="text" id="give" maxlength="50" placeholder="직접 쓰기" aria-label="건네고 싶은 말 직접 쓰기">
+    <div class="spacer"></div>
+    <button class="go-btn" data-next id="n5" disabled>다음</button>
+  </section>
+
+  <!-- 6. 마무리 -->
+  <section id="s6" aria-label="마무리">
+    <h2>오늘 다시 쓴 쪽지</h2>
+    <div class="sum">
+      <div class="note old"><span class="lab">그때 들은 말</span><span class="txt" data-said style="text-decoration:line-through"></span></div>
+      <div class="note"><span class="lab">내가 고른 태도</span><span class="hl go" data-att></span></div>
+      <div class="note give"><span class="lab">오늘 내가 건넬 말</span><span data-give></span></div>
+    </div>
+    <p class="end">그때 그 아이에게,<br>이제는 내가 고를게.</p>
+    <div class="help">
+      <h3>혼자 버거울 땐, 도움을 받아도 괜찮아요</h3>
+      <ul>
+        <li>전남대학교 학생생활상담센터 · 제1학생회관 2층 · 재학생 무료<br><a href="https://counsel.jnu.ac.kr">counsel.jnu.ac.kr</a></li>
+        <li>정신건강 위기상담 <span>☎ 1577-0199</span> (24시간)</li>
+        <li>자살예방 상담 <span>☎ 109</span> (24시간)</li>
+      </ul>
+    </div>
+    <button class="go-btn ghost" id="restart">처음부터 다시 하기</button>
+    <p class="small" style="text-align:center;margin-top:14px">사랑과 폭력의 인문학 · 7조 조사발표</p>
+  </section>
+</div>
+
+<script>
+{
+const N=7;
+const said=["넌 왜 이것밖에 못 하니","아들로 태어났어야지","누구 닮아서 그러니","너는 원래 그래","그럴 거면 하지 마"];
+const feels=[
+  ["아직도 아파요","그만큼 오래 들고 있었다는 뜻이에요. 아픈 게 당연해요."],
+  ["가끔 떠올라요","문득 떠오르는 말이 있죠. 오늘은 한 번 꺼내서 다시 읽어 봐요."],
+  ["잘 모르겠어요","괜찮아요. 모르는 채로 같이 가 봐요."],
+  ["이제 괜찮아요","여기까지 온 나에게 고맙다고 말해 줘도 좋아요."]];
+const atts=[
+  ["그 말은 그 사람의 한계였어","나에 대한 정답이 아니라, 그때 그 사람이 할 수 있었던 말이었어요."],
+  ["그 말이 나를 정의하지 않아","나를 설명하는 말은 내가 고를 수 있어요."],
+  ["그래서 나는 다르게 말할 거야","그 아픔을 알기에, 나는 누군가에게 그런 말을 하지 않으려 해요."],
+  ["아직 괜찮지 않아도 괜찮아","오늘 다 정리하지 않아도 돼요. 천천히 다시 읽어도 돼요."],
+  ["내 말로 직접 쓸래요","나에게 맞는 문장을 직접 적어요."]];
+const gives=["고마워, 덕분에 힘이 났어","괜찮아, 천천히 해도 돼","너라서 다행이야","그때는 내가 미안했어"];
+const st={said:"",att:"",give:""};
+const $=id=>document.getElementById(id);
+const secs=[...document.querySelectorAll("section")];
+let cur=0;
+$("dots").innerHTML=Array.from({length:N},()=>"<i></i>").join("");
+const dots=[...$("dots").children];
+function fill(){
+  document.querySelectorAll("[data-said]").forEach(e=>e.textContent=st.said);
+  document.querySelectorAll("[data-att]").forEach(e=>e.textContent=st.att);
+  document.querySelectorAll("[data-give]").forEach(e=>e.textContent=st.give);
+}
+function show(i){
+  secs[cur].classList.remove("on");cur=i;secs[cur].classList.add("on");
+  dots.forEach((d,k)=>d.classList.toggle("on",k===i));
+  $("back").hidden=(i===0||i===6);
+  fill();
+  if(i===4)transform();
+  window.scrollTo(0,0);
+}
+function transform(){
+  const o=$("oldNote"),n=$("newNote"),t=$("newTxt");
+  o.classList.remove("crumple");n.classList.remove("show");t.classList.remove("go");
+  t.textContent=st.att;
+  setTimeout(()=>o.classList.add("crumple"),500);
+  setTimeout(()=>{n.classList.add("show");setTimeout(()=>t.classList.add("go"),700)},900);
+}
+function chipRow(el,items,onPick){
+  el.innerHTML=items.map((x,k)=>`<button class="chip" type="button" aria-pressed="false" data-k="${k}"></button>`).join("");
+  [...el.children].forEach((b,k)=>{b.textContent=Array.isArray(items[k])?items[k][0]:items[k];
+    b.addEventListener("click",()=>{[...el.children].forEach(c=>c.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");onPick(k)})});
+}
+/* 1 */
+const ta=$("said");
+function setSaid(v){st.said=v.trim();$("saidN").textContent=v.length;$("n1").disabled=!st.said}
+ta.addEventListener("input",()=>{setSaid(ta.value);[...$("saidChips").children].forEach(c=>c.setAttribute("aria-pressed","false"))});
+chipRow($("saidChips"),said,k=>{ta.value=said[k];setSaid(said[k])});
+/* 2 */
+chipRow($("feelChips"),feels,k=>{$("feelReply").textContent=feels[k][1];$("n2").disabled=false});
+/* 3 */
+const cards=$("cards"),own=$("own");
+cards.innerHTML=atts.map(()=>`<button class="card" type="button" aria-pressed="false"><b></b><span></span></button>`).join("");
+[...cards.children].forEach((b,k)=>{
+  b.querySelector("b").textContent=atts[k][0];b.querySelector("span").textContent=atts[k][1];
+  b.addEventListener("click",()=>{
+    [...cards.children].forEach(c=>c.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");
+    const mine=k===atts.length-1;own.hidden=!mine;
+    if(mine){st.att=own.value.trim();own.focus()}else st.att=atts[k][0];
+    $("n3").disabled=!st.att;
+  });
+});
+own.addEventListener("input",()=>{st.att=own.value.trim();$("n3").disabled=!st.att});
+/* 5 */
+const gi=$("give");
+chipRow($("giveChips"),gives,k=>{gi.value="";st.give=gives[k];$("n5").disabled=false});
+gi.addEventListener("input",()=>{[...$("giveChips").children].forEach(c=>c.setAttribute("aria-pressed","false"));st.give=gi.value.trim();$("n5").disabled=!st.give});
+/* nav */
+document.querySelectorAll("[data-next]").forEach(b=>b.addEventListener("click",()=>{if(!b.disabled&&cur<N-1)show(cur+1)}));
+$("back").addEventListener("click",()=>{if(cur>0)show(cur-1)});
+$("restart").addEventListener("click",()=>{
+  st.said=st.att=st.give="";ta.value="";own.value="";gi.value="";own.hidden=true;setSaid("");$("feelReply").textContent="";
+  document.querySelectorAll("[aria-pressed=true]").forEach(c=>c.setAttribute("aria-pressed","false"));
+  ["n2","n3","n5"].forEach(id=>$(id).disabled=true);
+  show(0);
+});
+show(0);
+}
+/* 앱 설치용 도우미 등록 (인터넷에 올린 https 주소에서만 작동해요) */
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
